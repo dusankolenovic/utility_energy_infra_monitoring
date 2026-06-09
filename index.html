@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HTEC Topic Monitor</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/2.44.0/iconfont/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--charcoal:#1A1A1A;--mint:#7EFFC6;--mono:'SF Mono',ui-monospace,monospace;--bg:#F5F4F0;--surface:#fff;--border:#E0DED8;--border-hover:#A8A69E;--text:#1A1A1A;--text-muted:#6A6860;--text-dim:#A8A69E;--green:#0F6E56;--green-bg:#E1F5EE;--green-text:#085041;--warn:#993C1D}
+body{font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;min-height:100vh;padding:16px}
+.chrome{background:var(--charcoal);padding:11px 18px;display:flex;align-items:center;gap:12px;border-radius:12px 12px 0 0}
+.logo{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#fff;font-weight:700}
+.logo-accent{color:var(--mint)}
+.sep{width:1px;height:16px;background:#3A3836}
+.chrome-label{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#888680}
+.chrome-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.pill{font-family:var(--mono);font-size:10px;color:var(--mint);padding:3px 10px;border:1px solid rgba(126,255,198,.25);border-radius:999px;background:rgba(126,255,198,.08);display:flex;align-items:center;gap:4px}
+.avatar{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#34786A,#449A88);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:var(--charcoal)}
+.body{background:var(--bg);padding:16px;border-radius:0 0 12px 12px;border:0.5px solid var(--border);border-top:none}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:8px;flex-wrap:wrap}
+.topbar-title{font-size:17px;font-weight:500}
+.topbar-count{font-family:var(--mono);font-size:10px;color:var(--text-muted);margin-left:8px}
+.filters{display:flex;gap:5px;flex-wrap:wrap}
+.fbtn{font-family:var(--mono);font-size:10px;letter-spacing:.04em;text-transform:uppercase;padding:4px 11px;border-radius:999px;border:.5px solid var(--border);background:transparent;color:var(--text-muted);cursor:pointer;transition:all 120ms}
+.fbtn:hover{border-color:var(--border-hover);color:var(--text)}
+.fbtn.active{background:var(--charcoal);color:#fff;border-color:var(--charcoal)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.stat{background:var(--surface);border-radius:8px;padding:11px 13px;border:.5px solid var(--border)}
+.stat-label{font-family:var(--mono);font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--text-muted);margin-bottom:3px}
+.stat-val{font-size:21px;font-weight:500}
+.stat-delta{font-family:var(--mono);font-size:10px;margin-top:2px;color:var(--green)}
+.stat-delta.neutral{color:var(--text-dim)}
+.stat-delta.warn{color:var(--warn)}
+.section-lbl{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-dim);margin:12px 0 8px;display:flex;align-items:center;gap:8px}
+.section-lbl::after{content:'';flex:1;height:.5px;background:var(--border)}
+.feed{display:flex;flex-direction:column;gap:7px}
+.card{background:var(--surface);border:.5px solid var(--border);border-radius:8px;padding:12px 14px;transition:border-color 120ms}
+.card:hover{border-color:var(--border-hover)}
+.card.hidden{display:none}
+.card-top{display:flex;align-items:center;gap:6px;margin-bottom:5px;flex-wrap:wrap}
+.tag{font-family:var(--mono);font-size:9px;letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:999px;font-weight:500}
+.t-robot{background:#E1F5EE;color:#085041}
+.t-market{background:#EAF3DE;color:#27500A}
+.t-competitor{background:#FAECE7;color:#712B13}
+.t-capital{background:#EEEDFE;color:#3C3489}
+.t-disruptor{background:#FBEAF0;color:#72243E}
+.t-arch{background:#E6F1FB;color:#0C447C}
+.card-date{font-family:var(--mono);font-size:10px;color:var(--text-dim);margin-left:auto}
+.card-title{font-size:13px;font-weight:500;margin-bottom:3px;line-height:1.4}
+.card-body{font-size:12px;color:var(--text-muted);line-height:1.5}
+.card-src{font-family:var(--mono);font-size:10px;color:var(--text-dim);margin-top:5px}
+.card-footer{display:flex;align-items:center;gap:10px;margin-top:8px;padding-top:8px;border-top:.5px solid var(--border)}
+.rel{font-family:var(--mono);font-size:10px;color:var(--text-muted);display:flex;align-items:center;gap:5px}
+.rel-bar{width:44px;height:3px;border-radius:2px;background:var(--border);display:inline-flex;overflow:hidden}
+.rel-fill{height:100%;border-radius:2px;background:var(--green)}
+.actions{margin-left:auto;display:flex;gap:5px}
+.abtn{font-family:var(--mono);font-size:9px;letter-spacing:.04em;text-transform:uppercase;padding:3px 9px;border-radius:999px;border:.5px solid var(--border);background:transparent;color:var(--text-muted);cursor:pointer;transition:all 100ms;display:inline-flex;align-items:center;gap:4px}
+.abtn:hover{background:var(--bg);color:var(--text);border-color:var(--border-hover)}
+.abtn.saved{background:#E1F5EE;color:#085041;border-color:#9FE1CB}
+.footer{text-align:center;padding:12px 0 2px}
+</style>
+</head>
+<body>
+
+<div class="chrome">
+  <span class="logo">htec<span class="logo-accent">.</span></span>
+  <div class="sep"></div>
+  <span class="chrome-label">Topic monitor</span>
+  <div class="chrome-right">
+    <span class="pill"><i class="ti ti-refresh" style="font-size:11px"></i> Live — synced 2 min ago</span>
+    <div class="avatar">DM</div>
+  </div>
+</div>
+
+<div class="body">
+  <div class="topbar">
+    <div>
+      <span class="topbar-title">What's new</span>
+      <span class="topbar-count" id="count">6 signals · 8 sources · last 8 weeks</span>
+    </div>
+    <div class="filters">
+      <button class="fbtn active" data-f="all">All</button>
+      <button class="fbtn" data-f="robot">Robotics</button>
+      <button class="fbtn" data-f="market">Market</button>
+      <button class="fbtn" data-f="competitor">Competitors</button>
+      <button class="fbtn" data-f="capital">Capital</button>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-label">Tracked players</div>
+      <div class="stat-val">10</div>
+      <div class="stat-delta">+2 this month</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">New signals (7d)</div>
+      <div class="stat-val">6</div>
+      <div class="stat-delta"><i class="ti ti-trending-up" style="font-size:12px;vertical-align:-1px"></i> Above avg</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Deadline watch</div>
+      <div class="stat-val" style="color:var(--warn)">~8 wk</div>
+      <div class="stat-delta neutral">OBBBA safe harbor</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Capital deployed</div>
+      <div class="stat-val">$3.7B</div>
+      <div class="stat-delta">Across physical AI</div>
+    </div>
+  </div>
+
+  <div class="section-lbl">Latest signals</div>
+
+  <div class="feed" id="feed">
+
+    <div class="card" data-tags="robot market">
+      <div class="card-top">
+        <span class="tag t-robot">Robotics</span>
+        <span class="tag t-market">Market shift</span>
+        <span class="card-date">25 Mar 2026</span>
+      </div>
+      <div class="card-title">AES Maximo hits 100 MW with 4-robot fleet at Bellefield</div>
+      <div class="card-body">v3.0 fleet completes 100 MW on a 1 GW site in Kern County, CA. ~1 module/min, ~2× regional human output. Stack: NVIDIA Omniverse + Isaac Sim + AWS. v4.0 announced.</div>
+      <div class="card-src">Sources: Solar Power World · The Robot Report · PV Tech</div>
+      <div class="card-footer">
+        <div class="rel">Relevance <span class="rel-bar"><span class="rel-fill" style="width:92%"></span></span> 92%</div>
+        <div class="actions">
+          <button class="abtn save-btn"><i class="ti ti-bookmark" style="font-size:11px"></i> Save</button>
+          <button class="abtn">Brief <i class="ti ti-file-text" style="font-size:11px"></i></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-tags="capital">
+      <div class="card-top">
+        <span class="tag t-capital">Capital</span>
+        <span class="card-date">7 Apr 2026</span>
+      </div>
+      <div class="card-title">Eclipse VC closes $1.3B fund for physical AI startups</div>
+      <div class="card-body">Purpose-built fund to back and build physical-AI companies. Joins Bedrock ($270M), Skild AI ($1.4B), Apptronik ($520M), Overland AI ($80M) in a wave of physical AI capital.</div>
+      <div class="card-src">Source: TechCrunch</div>
+      <div class="card-footer">
+        <div class="rel">Relevance <span class="rel-bar"><span class="rel-fill" style="width:78%"></span></span> 78%</div>
+        <div class="actions">
+          <button class="abtn save-btn"><i class="ti ti-bookmark" style="font-size:11px"></i> Save</button>
+          <button class="abtn">Brief <i class="ti ti-file-text" style="font-size:11px"></i></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-tags="market">
+      <div class="card-top">
+        <span class="tag t-market">Market shift</span>
+        <span class="card-date">30 Apr 2026</span>
+      </div>
+      <div class="card-title">PJM reopens interconnection queue — first-ready, first-served</div>
+      <div class="card-body">Largest US grid operator shifts to build-readiness over filing date. 67 GW storage, 15 GW solar, 9 GW solar+storage in the window. Time-to-power replaces LCOE as buyer's primary KPI.</div>
+      <div class="card-src">Source: PJM queue announcement</div>
+      <div class="card-footer">
+        <div class="rel">Relevance <span class="rel-bar"><span class="rel-fill" style="width:85%"></span></span> 85%</div>
+        <div class="actions">
+          <button class="abtn save-btn"><i class="ti ti-bookmark" style="font-size:11px"></i> Save</button>
+          <button class="abtn">Brief <i class="ti ti-file-text" style="font-size:11px"></i></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-tags="competitor">
+      <div class="card-top">
+        <span class="tag t-competitor">Competitor</span>
+        <span class="card-date">6 May 2026</span>
+      </div>
+      <div class="card-title">Array Technologies posts record $2.4B orderbook — 2× book-to-bill</div>
+      <div class="card-body">~50% APA growth. Launched DuraTrack D2S for international markets. Hired Charlie Wickersham (ex-First Solar) as SVP Technology.</div>
+      <div class="card-src">Source: GlobeNewsWire Q1 2026 release</div>
+      <div class="card-footer">
+        <div class="rel">Relevance <span class="rel-bar"><span class="rel-fill" style="width:72%"></span></span> 72%</div>
+        <div class="actions">
+          <button class="abtn save-btn"><i class="ti ti-bookmark" style="font-size:11px"></i> Save</button>
+          <button class="abtn">Brief <i class="ti ti-file-text" style="font-size:11px"></i></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-tags="robot">
+      <div class="card-top">
+        <span class="tag t-disruptor">Disruptor</span>
+        <span class="card-date">~5 May 2026</span>
+      </div>
+      <div class="card-title">Robotic solar install at 4,300m altitude in Tibet — 300 MW project</div>
+      <div class="card-body">Chinese installation robots deployed in Chamdo, Tibet. High-altitude, thin-air, extreme-cold envelope no US/EU robotic installer has attempted in production.</div>
+      <div class="card-src">Source: China Daily</div>
+      <div class="card-footer">
+        <div class="rel">Relevance <span class="rel-bar"><span class="rel-fill" style="width:68%"></span></span> 68%</div>
+        <div class="actions">
+          <button class="abtn save-btn"><i class="ti ti-bookmark" style="font-size:11px"></i> Save</button>
+          <button class="abtn">Brief <i class="ti ti-file-text" style="font-size:11px"></i></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-tags="market competitor">
+      <div class="card-top">
+        <span class="tag t-arch">Architecture</span>
+        <span class="card-date">29 Apr 2026</span>
+      </div>
+      <div class="card-title">Power Factors launches Unity REMI — agentic engine on 310+ GW data</div>
+      <div class="card-body">Agentic intelligence engine deployed across 18,000 sites, covering 70% of world's top-50 renewable producers. Mubadala-backed. Sense → predict → act → automate loop.</div>
+      <div class="card-src">Source: Power Factors press release</div>
+      <div class="card-footer">
+        <div class="rel">Relevance <span class="rel-bar"><span class="rel-fill" style="width:88%"></span></span> 88%</div>
+        <div class="actions">
+          <button class="abtn save-btn"><i class="ti ti-bookmark" style="font-size:11px"></i> Save</button>
+          <button class="abtn">Brief <i class="ti ti-file-text" style="font-size:11px"></i></button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="footer">
+    <button class="abtn" style="padding:5px 16px;font-size:10px">
+      <i class="ti ti-table" style="font-size:12px;vertical-align:-1px;margin-right:4px"></i> View full competitor table
+    </button>
+  </div>
+</div>
+
+<script>
+document.querySelectorAll('.fbtn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.fbtn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const f = btn.dataset.f;
+    let n = 0;
+    document.querySelectorAll('.card').forEach(c => {
+      const show = f === 'all' || (c.dataset.tags || '').includes(f);
+      c.classList.toggle('hidden', !show);
+      if (show) n++;
+    });
+    document.getElementById('count').textContent = `${n} signal${n !== 1 ? 's' : ''} · 8 sources · last 8 weeks`;
+  });
+});
+
+document.querySelectorAll('.save-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const on = btn.classList.toggle('saved');
+    btn.innerHTML = on
+      ? '<i class="ti ti-bookmark-filled" style="font-size:11px"></i> Saved'
+      : '<i class="ti ti-bookmark" style="font-size:11px"></i> Save';
+  });
+});
+</script>
+</body>
+</html>
